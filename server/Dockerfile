@@ -18,7 +18,7 @@ RUN npm install --only=production
 COPY . .
 
 # Expose the port your app will run on. Railway will map this.
-EXPOSE 3001
+EXPOSE 5000
 
 # The command to run your application.
 # This uses the entrypoint from your package.json ("main": "index.js")

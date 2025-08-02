@@ -5,8 +5,8 @@ import loader from '../assets/loader.gif';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import axios from 'axios';
-import { setAvatarRoute } from '../utils/APIRoutes';
-import { Buffer } from 'buffer';
+import { setAvatarRoute, avatarsRoute } from '../utils/APIRoutes';
+// import { Buffer } from 'buffer';
 
 const Container = styled.div`
 display:flex;
@@ -64,8 +64,6 @@ width:100vw;
 }
 `;
 const SetAvatar = () => {
-
-    const api = "https://api.multiavatar.com/4567895";
     const navigate = useNavigate();
     const [avatars, setAvatars] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -93,28 +91,31 @@ const SetAvatar = () => {
             const { data } = await axios.post(`${setAvatarRoute}/${user._id}`, {
                 image: avatars[selectedAvatar],
             });
-            if (data?.isSet) {
+
+            console.log("RESPONSE FROM SERVER:", data);
+            if (data && data?.image) {
                 user.isAvatarImageSet = true;
                 user.avatarImage = data.image;
                 localStorage.setItem("chat-app-user", JSON.stringify(user));
                 navigate('/');
             } else {
-                toast.error("Error setting avatar. Please try again", toastObjects);
+                const errorMessage = data.msg || "Error setting avatar. Please try again";
+                toast.error(errorMessage, toastObjects);
             }
         }
     };
 
     const setAvatarsFun = async () => {
-        const data = [];
-        for (let i = 0; i < 4; i++) {
-            const image = await axios.get(`${api}/${Math.round(Math.random() * 100)}`);
+        try {
 
-            const buffer = new Buffer(image.data);
-            data.push(buffer.toString("base64"));
+            const { data } = await axios.get(avatarsRoute);
+            setAvatars(data);
+            setIsLoading(false);
+        } catch (error) {
+            console.error("Could not fetch avatars from backend", error);
+            toast.error("Failed to load avatars. Please refresh.", toastObjects);
         }
-        setAvatars(data);
-        setIsLoading(false);
-    }
+    };
 
     useEffect(() => {
         setAvatarsFun();

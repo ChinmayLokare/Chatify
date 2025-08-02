@@ -117,7 +117,7 @@ const Register = () => {
     const handleValidation = () => {
 
         if (username.length < 3) {
-            toast.error('Username should be greter than 3 characters', toastObjects);
+            toast.error('Username should be greater than 3 characters', toastObjects);
             return false;
         } else if (email === "") {
             toast.error('email is required', toastObjects);

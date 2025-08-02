@@ -58,9 +58,19 @@ module.exports.setAvatar = async (req, res, next) => {
         const userData = await User.findByIdAndUpdate(userId, {
             isAvatarImageSet: true,
             avatarImage,
-        });
+        },
+
+            { new: true }
+
+        );
+
+        if (!userData) {
+            // Send a clear error if the user ID didn't exist
+            return res.status(404).json({ msg: "User not found.", isSet: false });
+        }
+
         return res.json({
-            isSet: userData.isAvatarImageSet,
+            isSet: userData.true,
             image: userData.avatarImage
         })
     } catch (e) {
